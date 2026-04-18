@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Artificial Intelligence Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --navy2: #1b2d42;
+    --teal: #00c9a7;
+    --teal-dim: rgba(0,201,167,0.12);
+    --red: #ff4d6d;
+    --red-dim: rgba(255,77,109,0.12);
+    --gold: #f5a623;
+    --white: #f0f4f8;
+    --muted: #8899aa;
+    --card: #162032;
+    --border: rgba(255,255,255,0.07);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,201,167,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,201,167,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* Navigation Bar */
+  .nav-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 60px;
+    padding: 0.5rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .nav-btn.active {
+    background: var(--teal);
+    color: var(--navy);
+  }
+  .nav-btn:hover:not(.active) {
+    background: rgba(0,201,167,0.15);
+    color: var(--teal);
+  }
+
+  header { text-align: center; margin-bottom: 3rem; }
+  .badge-top {
+    display: inline-block;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--teal);
+    border: 1px solid var(--teal);
+    border-radius: 20px;
+    padding: 5px 16px;
+    margin-bottom: 1.2rem;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: .6rem;
+  }
+  h1 span { color: var(--teal); }
+  .subtitle { color: var(--muted); font-size: 15px; font-weight: 300; }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .timer-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 8px 20px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+  .timer-box span { color: var(--teal); }
+  .btn-export {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    border-radius: 40px;
+    padding: 8px 20px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-export:hover { background: var(--gold); color: var(--navy); }
+
+  .scoreboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .score-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    text-align: center;
+  }
+  .score-card .label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .score-card .val { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; }
+  .score-card.correct .val { color: var(--teal); }
+  .score-card.wrong  .val { color: var(--red); }
+  .score-card.total  .val { color: var(--gold); }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin: 2.5rem 0 1rem;
+  }
+  .section-title::before, .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--teal);
+    opacity: .25;
+  }
+
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 1.2rem;
+    overflow: hidden;
+    transition: border-color .3s;
+  }
+  .q-card.answered-correct { border-color: rgba(0,201,167,.4); }
+  .q-card.answered-wrong   { border-color: rgba(255,77,109,.3); }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .q-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--teal);
+    background: var(--teal-dim);
+    border-radius: 8px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .q-text { font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--white); }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-top: 1px solid var(--border);
+    cursor: pointer;
+    transition: background .2s;
+    font-size: 13.5px;
+    color: #b0c0d0;
+    user-select: none;
+  }
+  .opt:nth-child(odd)  { border-right: 1px solid var(--border); }
+  .opt:hover { background: rgba(255,255,255,0.04); }
+  .opt.selected { background: rgba(0,201,167,0.08); color: var(--white); }
+  .opt.revealed-correct { background: var(--teal-dim) !important; color: var(--teal) !important; }
+  .opt.revealed-wrong   { background: var(--red-dim)  !important; color: var(--red)  !important; }
+  .opt.dimmed { opacity: .4; }
+
+  .opt-circle {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,.2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all .2s;
+  }
+  .opt.selected          .opt-circle { border-color: var(--teal); color: var(--teal); }
+  .opt.revealed-correct  .opt-circle { background: var(--teal); border-color: var(--teal); color: var(--navy); }
+  .opt.revealed-wrong    .opt-circle { background: var(--red);  border-color: var(--red);  color: #fff; }
+
+  .q-feedback {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    border-top: 1px solid var(--border);
+  }
+  .q-feedback.show { display: flex; }
+  .q-feedback.ok  { color: var(--teal); }
+  .q-feedback.err { color: var(--red);  }
+  .q-feedback .icon { font-size: 16px; }
+
+  .q-footer { padding: 10px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+  .btn-submit {
+    background: var(--teal);
+    color: var(--navy);
+    border: none;
+    border-radius: 10px;
+    padding: 8px 22px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity .2s, transform .1s;
+  }
+  .btn-submit:hover { opacity: .85; }
+  .btn-submit:active { transform: scale(.97); }
+  .btn-submit:disabled { opacity: .3; cursor: not-allowed; }
+
+  #final-result {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--teal);
+    border-radius: 20px;
+    padding: 2.5rem;
+    text-align: center;
+    margin-top: 2rem;
+  }
+  #final-result h2 { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; margin-bottom: .5rem; }
+  #final-result p  { color: var(--muted); margin-bottom: 1.5rem; }
+  .big-score { font-family: 'Syne', sans-serif; font-size: 4rem; font-weight: 800; color: var(--teal); line-height: 1; }
+  .grade-label { font-size: 14px; color: var(--gold); margin-top: .5rem; letter-spacing: 2px; text-transform: uppercase; }
+
+  .btn-reset {
+    margin-top: 1.5rem;
+    background: transparent;
+    color: var(--teal);
+    border: 1.5px solid var(--teal);
+    border-radius: 12px;
+    padding: 10px 30px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .btn-reset:hover { background: var(--teal); color: var(--navy); }
+
+  .progress-bar-wrap { height: 4px; background: rgba(255,255,255,.06); border-radius: 2px; margin-bottom: 2rem; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--teal); border-radius: 2px; transition: width .4s ease; width: 0%; }
+
+  @media (max-width: 560px) {
+    .options { grid-template-columns: 1fr; }
+    .opt:nth-child(odd) { border-right: none; }
+    .scoreboard { grid-template-columns: repeat(3,1fr); gap: .5rem; }
+    .score-card .val { font-size: 1.5rem; }
+    .top-bar { flex-direction: column; align-items: stretch; }
+    .timer-box, .btn-export { text-align: center; justify-content: center; }
+    .nav-bar { border-radius: 20px; }
+    .nav-btn { padding: 8px 16px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Navigation Bar -->
+  <div class="nav-bar">
+    <a href="index.html" class="nav-btn active">📚 Lecture 1</a>
+    <a href="quiz2.html" class="nav-btn">🖥️ Lecture 2</a>
+    <a href="quiz3.html" class="nav-btn">🌐 Lecture 3</a>
+
+  </div>
+
+  <header>
+    <div class="badge-top">Lecture 1 · Artificial Intelligence</div>
+    <h1>AI <span>Quiz</span></h1>
+    <p class="subtitle">Lecture 1 · Select all correct answers · then confirm</p>
+  </header>
+
+  <div class="top-bar">
+    <div class="timer-box">⏱️ <span id="timer-display">30:00</span></div>
+    <button class="btn-export" id="export-btn">📎 Export Results</button>
+  </div>
+
+  <div class="scoreboard">
+    <div class="score-card correct"><div class="label">Correct</div><div class="val" id="sc-correct">0</div></div>
+    <div class="score-card wrong" ><div class="label">Wrong</div>  <div class="val" id="sc-wrong">0</div></div>
+    <div class="score-card total" ><div class="label">Score</div>  <div class="val" id="sc-score">0%</div></div>
+  </div>
+
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar"></div></div>
+
+  <div id="quiz-container"></div>
+  <div id="final-result">
+    <h2>Quiz Complete 🎉</h2>
+    <p>Here's how you did</p>
+    <div class="big-score" id="final-pct">0%</div>
+    <div class="grade-label" id="final-grade">—</div>
+    <br/>
+    <button class="btn-reset" id="reset-btn">↺ Try Again</button>
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// Lecture 1 - 32 Questions
+// ============================================
+const questions = [
+  {
+    text: "Which of the following best defines Artificial Intelligence?",
+    opts: [
+      "A program that plays games on a computer",
+      "The automation of activities associated with human thinking",
+      "A database management system",
+      "A hardware device that processes data"
+    ],
+    correct:[1],
+    exp: "AI is defined as the automation of intelligent activities such as decision-making, learning, and problem-solving — mimicking human thinking computationally."
+  },
+  {
+    text: "Which sequence correctly builds up to defining intelligence?",
+    opts: [
+      "Hardware → Software → Network",
+      "Problem-solving + Memory + Reasoning + Perception",
+      "Data + Storage + Retrieval",
+      "Input + Output + Processing"
+    ],
+    correct:[1],
+    exp: "Intelligence = combining problem-solving ability, memory manipulation, numerical processing, reasoning, and perception. All these components together constitute intelligence."
+  },
+  {
+    text: "In the sequence 1, 3, 7, 13, 21, ___ — what is the next number?",
+    opts: ["28", "29", "31", "33"],
+    correct:[2],
+    exp: "Differences: +2, +4, +6, +8 — the pattern increases by 2 each time. Next difference = +10, so 21+10 = 31. This demonstrates pattern recognition, a core component of intelligence."
+  },
+  {
+    text: "Which technique was developed to determine whether a machine can demonstrate intelligence?",
+    opts: ["Boolean Algebra", "Turing Test", "Logarithm", "Algorithm"],
+    correct:[1],
+    exp: "The Turing Test was proposed by Alan Turing to assess whether a machine's responses are indistinguishable from a human's — determining if it demonstrates true intelligence."
+  },
+  {
+    text: "Which of the following is NOT a main topic covered in the AI course?",
+    opts: [
+      "Search and Game Playing",
+      "Knowledge Representation",
+      "Database Normalization",
+      "Natural Language Processing"
+    ],
+    correct:[2],
+    exp: "The AI course covers Search, Knowledge Representation, Planning, Learning, NLP, Expert Systems, and Vision/Speech. Database Normalization belongs to database courses, not AI."
+  },
+  {
+    text: "Which programming language is most commonly used in AI development today?",
+    opts: ["Lisp", "Assembly", "Python", "Pascal"],
+    correct:[2],
+    exp: "Python dominates modern AI development due to its rich ecosystem of libraries (TensorFlow, PyTorch, scikit-learn). Lisp was historically the first AI language but is rarely used today."
+  },
+  {
+    text: "A rational agent always does the right thing.",
+    opts: [
+      "True — it always finds the optimal solution",
+      "False — it acts to maximize its expected performance measure",
+      "True — it never makes mistakes",
+      "False — it always acts randomly"
+    ],
+    correct:[1],
+    exp: "A rational agent maximizes its EXPECTED performance measure given its knowledge and percept sequence — but it doesn't guarantee the optimal outcome due to uncertainty and incomplete information."
+  },
+  {
+    text: "Which of the following is an example of Artificial Intelligence in action?",
+    opts: [
+      "A calculator performing arithmetic",
+      "Netflix recommending videos based on viewing history",
+      "A light switch turning on",
+      "A printer printing a document"
+    ],
+    correct:[1],
+    exp: "Netflix recommendations use AI (collaborative filtering + ML) to learn user preferences and predict what they want to watch. The others are simple programmed responses with no learning or adaptation."
+  },
+  {
+    text: "Which property belongs to Artificial Intelligence but NOT to Natural Intelligence?",
+    opts: [
+      "Creativity",
+      "Consistency",
+      "May contain errors",
+      "Cannot handle multi-tasking"
+    ],
+    correct:[1],
+    exp: "AI is Consistent — it gives the same output for the same input every time. Humans are non-consistent due to mood, fatigue, and bias. AI is Non-Creative, while humans are Creative."
+  },
+  {
+    text: "What does 'Artificial' mean in Artificial Intelligence?",
+    opts: ["Relating to art", "Man-made, not natural", "Automated", "Theoretical"],
+    correct:[1],
+    exp: "'Artificial' literally means man-made. AI = Intelligence that is artificially created by humans through programming and algorithms, as opposed to natural intelligence that evolved biologically."
+  },
+  {
+    text: "Which of the following is NOT an application of AI?",
+    opts: [
+      "Facial recognition",
+      "Google Maps routing",
+      "Fully automatic washing machine",
+      "Weather forecast prediction"
+    ],
+    correct:[2],
+    exp: "A fully automatic washing machine follows fixed pre-programmed rules — it doesn't learn, adapt, or make intelligent decisions. It cannot handle novel situations, making it a simple automation, not AI."
+  },
+  {
+    text: "Computer Vision in AI involves which sequence of processes?",
+    opts: [
+      "Acquire → Process → Analyze → Understand",
+      "Input → Store → Retrieve → Display",
+      "Sense → Transmit → Filter → Output",
+      "Scan → Compress → Transfer → Print"
+    ],
+    correct:[0],
+    exp: "Computer Vision pipeline: Image Acquisition → Image Processing → Image Analysis → Image Understanding. Each step builds on the previous to extract meaningful information from visual data."
+  },
+  {
+    text: "Which area of AI focuses on designing systems that analyze, understand, and generate human language?",
+    opts: [
+      "Computer Vision",
+      "Robotics",
+      "Natural Language Processing",
+      "Expert Systems"
+    ],
+    correct:[2],
+    exp: "NLP (Natural Language Processing) is dedicated to enabling computers to understand, interpret, and generate human languages — used in chatbots, translators, and voice assistants."
+  },
+  {
+    text: "The best AI agent is one which:",
+    opts: [
+      "Needs user input for every decision",
+      "Can solve problems on its own without human intervention",
+      "Requires similar examples in its knowledge base",
+      "Needs a human supervisor at all times"
+    ],
+    correct:[1],
+    exp: "The ideal AI agent operates autonomously — perceiving its environment, making decisions, and taking actions without constant human intervention. This is the core goal of autonomous agents."
+  },
+  {
+    text: "Which of the following best describes the AI course's main focus?",
+    opts: [
+      "Application-specific techniques only",
+      "General AI techniques useful across many applications",
+      "Pure mathematical theory without applications",
+      "Hardware design for AI systems"
+    ],
+    correct:[1],
+    exp: "The course explicitly focuses on general AI techniques applicable to many domains, while intentionally avoiding application-specific techniques — building transferable, broadly applicable skills."
+  },
+  {
+    text: "Speech Recognition systems typically achieve approximately what accuracy rate?",
+    opts: [
+      "50-60 words per minute with 70% accuracy",
+      "70-100 words per minute with 90% accuracy",
+      "200-300 words per minute with 99% accuracy",
+      "30-50 words per minute with 80% accuracy"
+    ],
+    correct:[1],
+    exp: "As stated in the lecture, speech recognition achieves 70-100 words per minute with approximately 90% accuracy — a strong benchmark that makes it practically useful for real applications."
+  },
+  {
+    text: "Which historical application of AI is cited as justifying DARPA's entire investment in AI research?",
+    opts: [
+      "Deep Blue chess program",
+      "Logistics planning during the 1991 Persian Gulf crisis",
+      "Google's search engine",
+      "IBM Watson's Jeopardy victory"
+    ],
+    correct:[1],
+    exp: "DARPA claimed that savings from a single AI planning application used during the 1991 Persian Gulf crisis exceeded their entire cumulative investment in AI research."
+  },
+  {
+    text: "Which of the following describes a 'Knowledge-Based System' (KBS) in AI?",
+    opts: [
+      "A system that stores raw data only",
+      "A system that uses encoded knowledge and rules to solve problems",
+      "A system that only performs arithmetic",
+      "A system that manages network traffic"
+    ],
+    correct:[1],
+    exp: "KBS (Knowledge-Based Systems) encode expert knowledge as rules, facts, and relationships to solve complex problems — Examples include Expert Systems like MYCIN for medical diagnosis."
+  },
+  {
+    text: "In the AI course assessment, what percentage is allocated to the Final Exam?",
+    opts: ["20%", "30%", "40%", "50%"],
+    correct:[2],
+    exp: "Course assessment: Student Activities = 40% (Assignment 15% + Project 20% + Quiz 5%), Mid-Term = 20%, Final Exam = 40%."
+  },
+  {
+    text: "Which of the following statements about the relationship between AI and Natural Intelligence is MOST accurate?",
+    opts: [
+      "AI is superior in all aspects to Natural Intelligence",
+      "AI excels at precision and consistency while lacking creativity and emotional understanding",
+      "Natural Intelligence is completely inferior to AI",
+      "AI and Natural Intelligence are identical in capability"
+    ],
+    correct:[1],
+    exp: "AI is Non-Creative, Precise, Consistent, and Multi-tasking. Natural Intelligence is Creative, may contain errors, and is Non-Consistent. Each excels in different domains."
+  }
+];
+const labels = ['A','B','C','D'];
+let state = questions.map(() => ({ selected: new Set(), submitted: false }));
+let correctCount = 0, wrongCount = 0;
+let timerSeconds = 30 * 60;
+let timerInterval = null;
+
+function arraysEqual(a, b) {
+  const sa = [...a].sort(), sb = [...b].sort();
+  return sa.length === sb.length && sa.every((v,i) => v === sb[i]);
+}
+
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (state.every(s => s.submitted)) return;
+    if (timerSeconds <= 0) {
+      clearInterval(timerInterval);
+      alert("Time's up! Auto-submitting all pending questions.");
+      for (let i = 0; i < state.length; i++) {
+        if (!state[i].submitted) {
+          state[i].submitted = true;
+          const isRight = arraysEqual(state[i].selected, questions[i].correct);
+          if (isRight) correctCount++; else wrongCount++;
+        }
+      }
+      updateScore();
+      render();
+      checkFinished();
+    } else {
+      timerSeconds--;
+      updateTimerDisplay();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const mins = Math.floor(timerSeconds / 60);
+  const secs = timerSeconds % 60;
+  document.getElementById('timer-display').textContent = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+}
+
+function exportResults() {
+  const totalAnswered = state.filter(s => s.submitted).length;
+  const percentage = totalAnswered === 0 ? 0 : Math.round((correctCount / totalAnswered) * 100);
+  const finalGrade = percentage >= 90 ? 'Excellent' : percentage >= 75 ? 'Very Good' : percentage >= 60 ? 'Good' : 'Keep Studying';
+  const results = {
+    timestamp: new Date().toISOString(),
+    quiz: "Lecture 1",
+    totalQuestions: questions.length,
+    answered: totalAnswered,
+    correct: correctCount,
+    wrong: wrongCount,
+    percentage: percentage,
+    grade: finalGrade,
+    details: questions.map((q, i) => ({
+      question: q.text,
+      userAnswers: [...state[i].selected].map(idx => labels[idx] + ': ' + q.opts[idx]),
+      correctAnswers: q.correct.map(idx => labels[idx] + ': ' + q.opts[idx]),
+      isCorrect: state[i].submitted ? arraysEqual(state[i].selected, q.correct) : null
+    }))
+  };
+  const dataStr = JSON.stringify(results, null, 2);
+  const blob = new Blob([dataStr], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `quiz_results_part1_${new Date().toISOString().slice(0,19)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function updateScore() {
+  const done = state.filter(s => s.submitted).length;
+  document.getElementById('sc-correct').textContent = correctCount;
+  document.getElementById('sc-wrong').textContent   = wrongCount;
+  const pct = done === 0 ? 0 : Math.round((correctCount / done) * 100);
+  document.getElementById('sc-score').textContent = pct + '%';
+  document.getElementById('progress-bar').style.width = Math.round((done / questions.length) * 100) + '%';
+}
+
+function render() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  let lastSection = null;
+
+  questions.forEach((q, qi) => {
+    if (q.section && q.section !== lastSection) {
+      lastSection = q.section;
+      const sec = document.createElement('div');
+      sec.className = 'section-title';
+      sec.textContent = q.section;
+      container.appendChild(sec);
+    }
+
+    const s = state[qi];
+    const card = document.createElement('div');
+    card.className = 'q-card' + (s.submitted ? (arraysEqual(s.selected, q.correct) ? ' answered-correct' : ' answered-wrong') : '');
+    card.id = 'card-' + qi;
+
+    const header = document.createElement('div');
+    header.className = 'q-header';
+    header.innerHTML = `<span class="q-num">Q${qi+1}</span><span class="q-text">${q.text}</span>`;
+    card.appendChild(header);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'options';
+
+    q.opts.forEach((o, oi) => {
+      const div = document.createElement('div');
+      let cls = 'opt';
+      if (s.submitted) {
+        const isCorrect = q.correct.includes(oi);
+        const isSelected = s.selected.has(oi);
+        if (isCorrect) cls += ' revealed-correct';
+        else if (isSelected && !isCorrect) cls += ' revealed-wrong';
+        else cls += ' dimmed';
+      } else if (s.selected.has(oi)) {
+        cls += ' selected';
+      }
+      div.className = cls;
+      div.setAttribute('role', 'button');
+      div.setAttribute('tabindex', '0');
+      div.setAttribute('aria-label', `Option ${labels[oi]}: ${o}`);
+      div.innerHTML = `<div class="opt-circle">${labels[oi]}</div> ${o}`;
+      if (!s.submitted) {
+        div.addEventListener('click', () => toggleOpt(qi, oi));
+        div.addEventListener('keypress', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleOpt(qi, oi); } });
+      }
+      optsDiv.appendChild(div);
+    });
+    card.appendChild(optsDiv);
+
+    if (s.submitted) {
+      const fb = document.createElement('div');
+      const isRight = arraysEqual(s.selected, q.correct);
+      fb.className = 'q-feedback show ' + (isRight ? 'ok' : 'err');
+      fb.innerHTML = isRight
+        ? `<span class="icon">✓</span> Correct! Well done.`
+        : `<span class="icon">✗</span> Incorrect — The highlighted options are the correct answers.`;
+      card.appendChild(fb);
+    }
+
+    if (!s.submitted) {
+      const footer = document.createElement('div');
+      footer.className = 'q-footer';
+      const btn = document.createElement('button');
+      btn.className = 'btn-submit';
+      btn.textContent = 'Confirm';
+      btn.disabled = s.selected.size === 0;
+      btn.addEventListener('click', () => submitQ(qi));
+      footer.appendChild(btn);
+      card.appendChild(footer);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+function toggleOpt(qi, oi) {
+  if (state[qi].submitted) return;
+  if (state[qi].selected.has(oi)) state[qi].selected.delete(oi);
+  else state[qi].selected.add(oi);
+  
+  const card = document.getElementById(`card-${qi}`);
+  if (card) {
+    const optDivs = card.querySelectorAll('.opt');
+    if (optDivs[oi]) {
+      if (state[qi].selected.has(oi)) optDivs[oi].classList.add('selected');
+      else optDivs[oi].classList.remove('selected');
+    }
+    const submitBtn = card.querySelector('.btn-submit');
+    if (submitBtn) submitBtn.disabled = state[qi].selected.size === 0;
+  }
+}
+
+function submitQ(qi) {
+  if (state[qi].submitted) return;
+  state[qi].submitted = true;
+  const isRight = arraysEqual(state[qi].selected, questions[qi].correct);
+  if (isRight) correctCount++; else wrongCount++;
+  updateScore();
+  renderCard(qi);
+  checkFinished();
+}
+
+function renderCard(qi) {
+  const old = document.getElementById('card-' + qi);
+  if (!old) return;
+  const temp = document.createElement('div');
+  document.getElementById('quiz-container').insertBefore(temp, old);
+  old.remove();
+
+  const q = questions[qi];
+  const s = state[qi];
+  const card = document.createElement('div');
+  card.className = 'q-card' + (s.submitted ? (arraysEqual(s.selected, q.correct) ? ' answered-correct' : ' answered-wrong') : '');
+  card.id = 'card-' + qi;
+
+  const header = document.createElement('div');
+  header.className = 'q-header';
+  header.innerHTML = `<span class="q-num">Q${qi+1}</span><span class="q-text">${q.text}</span>`;
+  card.appendChild(header);
+
+  const optsDiv = document.createElement('div');
+  optsDiv.className = 'options';
+  q.opts.forEach((o, oi) => {
+    const div = document.createElement('div');
+    let cls = 'opt';
+    if (s.submitted) {
+      const isCorrect = q.correct.includes(oi);
+      const isSelected = s.selected.has(oi);
+      if (isCorrect) cls += ' revealed-correct';
+      else if (isSelected && !isCorrect) cls += ' revealed-wrong';
+      else cls += ' dimmed';
+    } else if (s.selected.has(oi)) {
+      cls += ' selected';
+    }
+    div.className = cls;
+    div.setAttribute('role', 'button');
+    div.setAttribute('tabindex', '0');
+    div.setAttribute('aria-label', `Option ${labels[oi]}: ${o}`);
+    div.innerHTML = `<div class="opt-circle">${labels[oi]}</div> ${o}`;
+    if (!s.submitted) {
+      div.addEventListener('click', () => toggleOpt(qi, oi));
+      div.addEventListener('keypress', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleOpt(qi, oi); } });
+    }
+    optsDiv.appendChild(div);
+  });
+  card.appendChild(optsDiv);
+
+  if (s.submitted) {
+    const fb = document.createElement('div');
+    const isRight = arraysEqual(s.selected, q.correct);
+    fb.className = 'q-feedback show ' + (isRight ? 'ok' : 'err');
+    fb.innerHTML = isRight
+      ? `<span class="icon">✓</span> Correct! Well done.`
+      : `<span class="icon">✗</span> Incorrect — The highlighted options are the correct answers.`;
+    card.appendChild(fb);
+  }
+
+  if (!s.submitted) {
+    const footer = document.createElement('div');
+    footer.className = 'q-footer';
+    const btn = document.createElement('button');
+    btn.className = 'btn-submit';
+    btn.textContent = 'Confirm';
+    btn.disabled = s.selected.size === 0;
+    btn.addEventListener('click', () => submitQ(qi));
+    footer.appendChild(btn);
+    card.appendChild(footer);
+  }
+
+  temp.replaceWith(card);
+}
+
+function checkFinished() {
+  if (state.every(s => s.submitted)) {
+    if (timerInterval) clearInterval(timerInterval);
+    const pct = Math.round((correctCount / questions.length) * 100);
+    document.getElementById('final-pct').textContent = pct + '%';
+    let grade = pct >= 90 ? 'Excellent 🏆' : pct >= 75 ? 'Very Good ✨' : pct >= 60 ? 'Good 👍' : 'Keep Studying 📚';
+    document.getElementById('final-grade').textContent = grade;
+    document.getElementById('final-result').style.display = 'block';
+    document.getElementById('final-result').scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+function resetQuiz() {
+  if (timerInterval) clearInterval(timerInterval);
+  state = questions.map(() => ({ selected: new Set(), submitted: false }));
+  correctCount = 0;
+  wrongCount = 0;
+  timerSeconds = 30 * 60;
+  updateTimerDisplay();
+  document.getElementById('final-result').style.display = 'none';
+  updateScore();
+  render();
+  startTimer();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Initialize
+render();
+updateScore();
+updateTimerDisplay();
+startTimer();
+
+// Event listeners
+document.getElementById('export-btn').addEventListener('click', exportResults);
+document.getElementById('reset-btn').addEventListener('click', resetQuiz);
+</script>
+</body>
+</html>
